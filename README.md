@@ -16,6 +16,7 @@ The repository is currently a Kotlin Multiplatform/Compose starter for Android, 
 The planned Next.js app, Cloud Functions, and Firebase configuration do not exist yet.
 
 Android app boundaries, theming, navigation, and setup are described in [the Android foundation guide](docs/architecture/android-app.md).
+The native SwiftUI app structure, Firebase integration decision, and Xcode setup are described in [the iOS foundation guide](docs/architecture/ios-app.md).
 
 ## Running the current starter
 
