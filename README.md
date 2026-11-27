@@ -1,42 +1,40 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web.
+# URJA
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+URJA 2027 is planned as one cross-platform product for Android, iOS, and Web, organized around the AADI, VIRASAT, UDAAN, and VIJAY eras.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Architecture
 
-### Running the apps
+The repository is currently a Kotlin Multiplatform/Compose starter for Android, iOS, and Web. The proposed target architecture uses native Android and iOS UI, a Next.js/TypeScript web app, and Kotlin Multiplatform only for domain logic shared by Android and iOS where it provides clear value. Firebase responsibilities, security boundaries, the initial domain model, and the migration approach are documented in [ADR-0001](docs/architecture/ADR-0001-cross-platform-and-firebase.md); its decisions require team ratification before implementation.
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Current project structure
+
+- `androidApp/` — Android application entry point.
+- `iosApp/` — iOS application entry point and SwiftUI host.
+- `shared/` — current shared Kotlin/Compose UI and multiplatform code.
+- `webApp/` — current Kotlin/Compose web target (JS and Wasm); this is a starter, not the proposed Next.js target.
+
+The planned Next.js app, Cloud Functions, and Firebase configuration do not exist yet.
+
+## Running the current starter
+
+Use the IDE run configurations or the following Gradle commands from the repository root:
 
 - Android app: `./gradlew :androidApp:assembleDebug`
 - Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+  - Wasm: `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
+  - JS: `./gradlew :webApp:jsBrowserDevelopmentRun`
+- iOS app: open `iosApp/` in Xcode and run it there.
 
-### Running tests
+## Running current tests
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
-
-- Android tests: `./gradlew :shared:testAndroidHostTest`
+- Android host tests: `./gradlew :shared:testAndroidHostTest`
 - Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+  - Wasm: `./gradlew :shared:wasmJsTest`
+  - JS: `./gradlew :shared:jsTest`
+- iOS simulator: `./gradlew :shared:iosSimulatorArm64Test`
 
----
+These are commands for the current starter; the future Next.js and Firebase test commands will be documented when those projects are added.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+## Contribution basics
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+Create a short-lived `ticket-<issue>-<slug>` branch from `master` and open a pull request with the relevant build and test results. Keep credentials and service-account keys out of the repository. See the architecture ADR for module boundaries, naming, Firebase security responsibilities, and open decisions.
