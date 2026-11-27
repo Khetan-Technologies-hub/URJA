@@ -15,11 +15,14 @@ The repository is currently a Kotlin Multiplatform/Compose starter for Android, 
 
 The planned Next.js app, Cloud Functions, and Firebase configuration do not exist yet.
 
+Android app boundaries, theming, navigation, and setup are described in [the Android foundation guide](docs/architecture/android-app.md).
+
 ## Running the current starter
 
 Use the IDE run configurations or the following Gradle commands from the repository root:
 
 - Android app: `./gradlew :androidApp:assembleDebug`
+- Android UI smoke test (requires an emulator/device): `./gradlew :androidApp:connectedDebugAndroidTest`
 - Web app:
   - Wasm: `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
   - JS: `./gradlew :webApp:jsBrowserDevelopmentRun`
