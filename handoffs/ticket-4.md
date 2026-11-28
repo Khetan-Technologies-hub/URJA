@@ -1,82 +1,70 @@
-# Ticket: #4 - [WEB] Migrate web starter to responsive Next.js app
+# Ticket: #4 — [WEB] Migrate web starter to responsive Next.js app
 
 ## Summary
 
-Added a separate Next.js 16 and TypeScript web application under `web/` using the App Router.
-
-Implemented a responsive, mobile-first app shell with persistent era navigation, a skip link, visible keyboard focus, reduced-motion support, and routes for AADI, VIRASAT, UDAAN, and VIJAY.
-
-Preserved the existing Kotlin/Compose `webApp` Gradle module and confirmed that it remains included and its JS/Wasm targets are available.
-
-Added Next.js build, lint, unit-test, environment-template, design-system, and local setup documentation. Firebase SDK integration was not added because the ticket requires contract and authentication decisions first.
+Added a separate Next.js 16 and TypeScript application in `web/`, with a responsive landing page and routes that guide visitors through AADI, VIRASAT, UDAAN, and VIJAY. The visual system evolves from earthy origins to a futuristic future, and the chapter pages preview the sports, schedule, streaming, predictions, points, attendance, leaderboard, and rewards concepts in the URJA brief. Added unit and Chromium/Firefox/WebKit UI tests, plus setup and design documentation. Preserved the existing Kotlin/Compose `webApp` module and its Gradle configuration; no platform module or version was changed.
 
 ## Files changed
 
-### Next.js application
+### Web application
 
-- `web/src/app/layout.tsx` - defines metadata and the shared responsive app shell/navigation.
-- `web/src/app/page.tsx` - implements the responsive URJA landing page and era links.
-- `web/src/app/aadi/page.tsx` - adds the AADI product route.
-- `web/src/app/virasat/page.tsx` - adds the VIRASAT product route.
-- `web/src/app/udaan/page.tsx` - adds the UDAAN product route.
-- `web/src/app/vijay/page.tsx` - adds the VIJAY product route.
-- `web/src/app/globals.css` - adds design tokens and responsive, accessible styles.
-- `web/src/app/page.test.tsx`, `web/src/test/setup.ts`, `web/vitest.config.mts` - add the focused home-page unit check and test environment.
-- `web/package.json`, `web/package-lock.json` - declare Next.js app dependencies and test/build scripts.
-- `web/.env.example` - documents public Firebase Web configuration boundaries.
+- `web/src/app/`, `web/src/components/`, and `web/src/lib/` — implement the shared app shell, four era routes, story content, and feature previews.
+- `web/src/app/globals.css` — defines the responsive layout, four era palettes, focus states, and reduced-motion behavior.
+- `web/src/app/page.test.tsx`, `web/src/components/era-page.test.tsx`, and `web/src/test/setup.ts` — test the landing page and the heritage and future-era features.
+- `web/e2e/journey.spec.ts` and `web/playwright.config.ts` — verify navigation, era content, keyboard focus, and responsive layouts across three browser engines.
+- `web/package.json`, `web/package-lock.json`, and web tooling configuration — provide pinned dependencies and scripts for type checking, tests, lint, and builds.
+- `web/.env.example` and `web/.gitignore` — document browser-visible Firebase config placeholders and keep real environment files and generated test output out of source control.
+- `web/public/` — removes unused Next.js starter illustrations.
 
-### Documentation and design guidance
+### Documentation and design
 
-- `README.md` - documents both web build targets and Next.js setup/check commands.
-- `docs/architecture/web-app.md` - documents the migration state, routes, checks, and secrets/configuration boundaries.
-- `design-system/urja/MASTER.md` - records the provisional UI direction used for the app shell.
+- `README.md` and `docs/architecture/web-app.md` — explain both web targets, setup, checks, routes, migration status, and Firebase security boundaries.
+- `web/README.md` — documents web-specific prerequisites, commands, and routes.
+- `design-system/urja/MASTER.md` — records the era-by-era visual direction and accessibility expectations.
+- `.gitignore` — ignores the generated Kotlin JS store.
+- `handoffs/ticket-4.md` — records this implementation and its verification.
 
 ## How to test
 
-From the repository root:
+From the repository root, run these PowerShell commands:
 
-```sh
-cd web
+```powershell
+Set-Location .\web
 npm install
+npm run typecheck
 npm test
+npx playwright install chromium firefox webkit
+npm run test:ui
 npm run lint
 npm run build
 npm run dev
 ```
 
-Open `http://localhost:3000` and verify the landing page and `/aadi`, `/virasat`, `/udaan`, and `/vijay` routes at mobile and desktop widths.
+Open `http://localhost:3000` and visit `/aadi`, `/virasat`, `/udaan`, and `/vijay`. The browser suite covers Chromium, Firefox, and WebKit at mobile, tablet, desktop, and landscape sizes.
 
-Verify the existing Gradle web target remains available:
+To confirm the retained Kotlin web target with JDK 21, run from the repository root:
 
-```sh
-$env:JAVA_HOME="C:\Users\anchi\.gradle\jdks\amazon_com_inc_-21-amd64-windows.2"
+```powershell
+$env:JAVA_HOME = '<path to JDK 21>'
 .\gradlew.bat :webApp:tasks --all
+.\gradlew.bat :webApp:jsBrowserDevelopmentWebpack :webApp:wasmJsBrowserDevelopmentWebpack
 ```
-
-Validation completed:
-
-- `npm test` - passed.
-- `npm run lint` - passed.
-- `npm run build` - passed, with all five App Router routes generated.
-- `:webApp:tasks --all` - passed and showed the existing JS/Wasm tasks.
 
 ## Acceptance criteria
 
-- **Responsive web app builds and runs on supported browsers** - Met for the Next.js app build; browser manual-run verification remains for the reviewer.
-- **Migration does not leave broken Gradle targets or stale setup instructions** - Met by preserving `settings.gradle.kts` and `webApp/`, and updating setup documentation for both targets.
-- **Relevant type, unit, and UI checks are added and pass** - Met in part: TypeScript and lint/build checks pass, and a Vitest/Testing Library unit check passes. Automated UI browser coverage is not yet included.
-- **Client-visible Firebase configuration is distinguished from secrets** - Met; `web/.env.example` documents public Firebase values and excludes privileged credentials.
+- **Responsive web app builds and runs on supported browsers** — Met. The Next.js production build generated `/`, `/aadi`, `/virasat`, `/udaan`, and `/vijay`; all 30 browser tests passed across Chromium, Firefox, and WebKit.
+- **The migration does not leave broken Gradle targets or stale setup instructions** — Met. The existing `webApp` remains included and unmodified; its task listing and JS/Wasm development webpack builds passed with JDK 21. Root and web setup instructions describe both targets.
+- **Relevant type, unit, and UI checks are added and pass** — Met. TypeScript check, 3 unit tests, lint, production build, and all 30 browser tests passed.
+- **Client-visible Firebase configuration is distinguished from secrets; no privileged credentials are committed** — Met. `.env.example` labels Firebase Web values as public configuration, while the architecture and setup docs prohibit privileged credentials in client-visible variables. No Firebase credentials were added.
 
 ## Deviations / decisions
 
-- Kept `webApp/` and its Gradle configuration intact. The Gradle task listing succeeded; Kotlin compiled the JS/Wasm sources before package-lock tooling stopped a distribution build.
-- Did not remove or replace the existing Kotlin web starter in this ticket.
-- Did not add Firebase SDK configuration or credentials.
-- Used a provisional no-design-assets sports app-shell direction rather than claiming exact visual assets existed. The issue supplied no screenshots or Figma design.
+- Firebase SDK integration and real account, registration, schedule, streaming, prediction/scoring, attendance, and rewards services remain deferred. The ticket requires product contracts and authentication decisions before Firebase integration; the displayed feature content is explicitly marked as a preview.
+- Kept the Kotlin/Compose `webApp` as a separate buildable target rather than removing or disabling it during the migration. `settings.gradle.kts` and Gradle/Kotlin/Android Gradle Plugin versions were not changed.
+- Used an original CSS illustration and system typography because no supplied design assets were available.
 
 ## Open questions / follow-ups
 
-- Confirm the Firebase authentication providers and language-neutral contracts before Web SDK integration.
-- Supply final screenshots or Figma assets and replace the provisional app-shell styling where required.
-- Add Playwright or another browser UI suite if automated responsive/UI coverage is required beyond the current build and unit check.
-- Complete the migration cutover from `webApp/` only after the Next.js replacement is fully feature-equivalent and verified.
+- Confirm authentication providers and the language-neutral product contracts before connecting Firebase or implementing real user and event data.
+- The URJA team must provide the official schedule, scores, stream links, event results, registration flow, prediction scoring rules, attendance-verification policy, and rewards/redemption process.
+- Plan a later `webApp` cutover only after the Next.js replacement is approved and migration requirements are resolved.

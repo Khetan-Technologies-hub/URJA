@@ -11,9 +11,11 @@ The repository is currently a Kotlin Multiplatform/Compose starter for Android, 
 - `androidApp/` — Android application entry point.
 - `iosApp/` — iOS application entry point and SwiftUI host.
 - `shared/` — current shared Kotlin/Compose UI and multiplatform code.
-- `webApp/` — current Kotlin/Compose web target (JS and Wasm); this is a starter, not the proposed Next.js target.
+- `webApp/` — retained Kotlin/Compose web target (JS and Wasm).
+- `web/` — Next.js/TypeScript web application.
 
-The planned Next.js app, Cloud Functions, and Firebase configuration do not exist yet.
+Cloud Functions and Firebase configuration do not exist yet. Firebase integration
+remains deferred until the product contracts and authentication decisions are confirmed.
 
 Android app boundaries, theming, navigation, and setup are described in [the Android foundation guide](docs/architecture/android-app.md).
 The native SwiftUI app structure, Firebase integration decision, and Xcode setup are described in [the iOS foundation guide](docs/architecture/ios-app.md).
@@ -29,6 +31,19 @@ Use the IDE run configurations or the following Gradle commands from the reposit
   - JS: `./gradlew :webApp:jsBrowserDevelopmentRun`
 - iOS app: open `iosApp/` in Xcode and run it there.
 
+### Next.js web app
+
+From `web/`:
+
+- Install dependencies: `npm install`
+- Development server: `npm run dev`
+- Type check: `npm run typecheck`
+- Unit tests: `npm test`
+- Browser UI tests: `npm run test:ui`
+- Lint: `npm run lint`
+- Production build: `npm run build`
+- Production server: `npm start`
+
 ## Running current tests
 
 - Android host tests: `./gradlew :shared:testAndroidHostTest`
@@ -37,7 +52,8 @@ Use the IDE run configurations or the following Gradle commands from the reposit
   - JS: `./gradlew :shared:jsTest`
 - iOS simulator: `./gradlew :shared:iosSimulatorArm64Test`
 
-These are commands for the current starter; the future Next.js and Firebase test commands will be documented when those projects are added.
+The Next.js and Kotlin/Compose web applications are separate build targets. The existing
+`webApp` module remains buildable; the Next.js app is under `web/`.
 
 ## Contribution basics
 
